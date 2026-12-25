@@ -1,0 +1,103 @@
+---
+// One dialog per page. It enlarges any link marked with data-enlarge.
+// Without JavaScript, and on phones, those links open the image itself.
+---
+
+<dialog class="lightbox" aria-label="Screenshot">
+  <img alt="" />
+  <div class="controls">
+    <button type="button" data-step="-1">Previous</button>
+    <button type="button" data-step="1">Next</button>
+    <button type="button" data-close>Close</button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const image = dialog.querySelector('img')!;
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]'),
+  ];
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    image.src = links[current].href;
+    image.alt = links[current].querySelector('img')!.alt;
+  }
+
+  links.forEach((link, index) => {
+    link.addEventListener('click', event => {
+      const newTab = event.metaKey || event.ctrlKey || event.shiftKey;
+      if (newTab || matchMedia('(max-width: 45rem)').matches) return;
+      event.preventDefault();
+      show(index);
+      dialog.showModal();
+    });
+  });
+
+  dialog.addEventListener('click', event => {
+    const button = (event.target as Element).closest('button');
+    if (button?.dataset.step) show(current + Number(button.dataset.step));
+    else if (event.target !== image) dialog.close();
+  });
+
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+
+  dialog.addEventListener('close', () => {
+    image.removeAttribute('src');
+    links[current].focus({ preventScroll: true });
+    links[current].scrollIntoView({ block: 'nearest' });
+  });
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 1.5rem;
+    background: var(--field);
+    color: var(--ink);
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem;
+    place-items: center;
+  }
+
+  img {
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: var(--radius-desktop);
+  }
+
+  .controls {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 650;
+    padding: 0.5rem;
+    cursor: pointer;
+    text-decoration: underline transparent;
+    text-underline-offset: 0.25em;
+  }
+
+  button:hover {
+    text-decoration-color: currentColor;
+  }
+</style>

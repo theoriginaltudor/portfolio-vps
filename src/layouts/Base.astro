@@ -1,0 +1,59 @@
+---
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { colours, home, href } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description: string;
+  /** Path to a 1200 x 630 image for link previews. */
+  image?: string;
+  colour?: { field: string; ink: string };
+  noindex?: boolean;
+  footer?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = href('/og.png'),
+  colour = home,
+  noindex = false,
+  footer = true,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | Tudor Caseru` : 'Tudor Caseru, full-stack developer';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={colour.field} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    <Font cssVariable="--font-albert" preload={[{ style: 'normal' }]} />
+  </head>
+  <body style={colours(colour)}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {footer && <Footer />}
+  </body>
+</html>

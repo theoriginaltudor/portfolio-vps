@@ -1,65 +1,65 @@
-name: Deploy to VPS
+name: Build and deploy
 
 on:
   push:
-    branches: [main] # Adjust branch name if needed
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Install SSH key
-        uses: shimataro/ssh-key-action@v2
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          known_hosts: unnecessary
-          if_key_exists: replace
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
 
-      - name: Adding Known Hosts
-        run: ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      # Resized images are kept between runs, so only new ones are processed.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: astro-${{ hashFiles('src/**', 'pnpm-lock.yaml') }}
+          restore-keys: astro-
 
-      - name: Deploy with rsync
-        run: |
-          rsync -avz \
-            --exclude '.git/' \
-            --exclude '.github/' \
-            --exclude '.env' \
-            --exclude 'nextjs-app/.env' \
-            --exclude 'nextjs-app/node_modules/' \
-            --exclude 'nextjs-app/.next/' \
-            --exclude 'nextjs-app/package-lock.json' \
-            --exclude 'aspnet-api/images' \
-            --exclude 'aspnet-api/PortfolioBack/bin/' \
-            --exclude 'aspnet-api/PortfolioBack/obj/' \
-            --exclude 'aspnet-api/PortfolioBack/*.dll' \
-            compose.yaml portfolio-vps.sln \
-            aspnet-api nextjs-app \
-            ${{ vars.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ vars.DEPLOY_PATH }}
+      # Finds the address the site is served from, custom domain or not.
+      - if: github.event_name != 'pull_request'
+        id: pages
+        uses: actions/configure-pages@v6
 
-      - name: Execute remote commands
-        run: |
-          ssh ${{ vars.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
-            cd ${{ vars.DEPLOY_PATH }}
-            # Create .env file
-            echo "POSTGRES_DB=${{ vars.POSTGRES_DB }}" > .env
-            echo "POSTGRES_USER=${{ vars.POSTGRES_USER }}" >> .env
-            echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}" >> .env
-            echo "Jwt__Key=${{ secrets.JWTKEY }}" >> .env
-            echo "Jwt__RefreshKey=${{ secrets.JWTKEY }}" >> .env
-            echo "Jwt__Issuer=https://${{ vars.HOST_SITE }}" >> .env
-            echo "Jwt__Audience=portfolio-api" >> .env
-            echo "Jwt__AccessTokenExpirationMinutes=15" >> .env
-            echo "Jwt__RefreshTokenExpirationDays=7" >> .env
-            # Create nextjs-app/.env file
-            echo "GOOGLE_GENERATIVE_AI_API_KEY=${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}" > nextjs-app/.env
-            echo "NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}" >> nextjs-app/.env
-            echo "NEXT_PUBLIC_SUPABASE_PROJECT_ID=${{ vars.NEXT_PUBLIC_SUPABASE_PROJECT_ID }}" >> nextjs-app/.env
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" >> nextjs-app/.env
-            echo "SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" >> nextjs-app/.env
-            echo "NEXT_PUBLIC_IMAGE_URL=https://${{ vars.HOST_SITE }}/images" >> nextjs-app/.env
-            sudo docker compose -f compose.yaml down
-            sudo docker system prune -a -f
-            sudo docker compose -f compose.yaml up --build -d
-          EOF
+      - run: pnpm build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

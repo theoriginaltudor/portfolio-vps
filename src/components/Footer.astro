@@ -1,0 +1,49 @@
+---
+import { contact } from '../lib/site';
+---
+
+<footer class="field">
+  <div class="wrap">
+    <p class="ask">Got something that needs building?</p>
+    <a class="email" href={`mailto:${contact.email}`}>{contact.email}</a>
+    <div class="rest">
+      <p>Tudor Caseru, Hedehusene, Denmark</p>
+      <p class="links">
+        <a href={contact.linkedin}>LinkedIn</a>
+        <a href={contact.github}>GitHub</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: clamp(4rem, 9vw, 8rem) 2rem;
+  }
+
+  .ask {
+    font-size: var(--size-lead);
+  }
+
+  .email {
+    font-size: clamp(1.6rem, 6.2vw, 7rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    text-decoration-thickness: 0.055em;
+    text-underline-offset: 0.12em;
+  }
+
+  .rest {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-top: clamp(4rem, 9vw, 8rem);
+  }
+
+  .links {
+    display: flex;
+    gap: 1.5rem;
+  }
+</style>

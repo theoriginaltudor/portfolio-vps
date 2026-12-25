@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/site';
+---
+
+<Base title="Page not found" description="This page does not exist." noindex>
+  <section class="missing field">
+    <div class="wrap">
+      <h1>There’s no page here</h1>
+      <p>
+        The address may be mistyped, or the page may have moved. Try the{' '}
+        <a href={href('/projects/')}>list of projects</a> or go back to the{' '}
+        <a href={href('/')}>home page</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    padding-block: clamp(8rem, 18vw, 16rem) clamp(5rem, 10vw, 9rem);
+  }
+
+  h1 {
+    max-width: 9em;
+    font-size: clamp(2.5rem, 7vw, 8rem);
+  }
+
+  p {
+    max-width: 44ch;
+    margin-top: 1.5rem;
+    font-size: clamp(1.125rem, 1.7vw, 1.6rem);
+    line-height: 1.4;
+  }
+</style>

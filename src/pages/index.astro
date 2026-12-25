@@ -1,0 +1,90 @@
+---
+import Hero from '../components/Hero.astro';
+import WorkTile from '../components/WorkTile.astro';
+import Base from '../layouts/Base.astro';
+import { getProjects, projectHref } from '../lib/site';
+
+const projects = await getProjects();
+
+// Taken from the write-ups on the project pages.
+const lessons = [
+  {
+    text: 'Treat every outside system as unstable, and design for the day it proves you right.',
+    from: 'have-data-sync',
+  },
+  {
+    text: 'Build parts to be reused from the start. Pulling them apart later hurts.',
+    from: 'dpa-microphones',
+  },
+  {
+    text: 'The best new tool is one the team never has to relearn.',
+    from: 'frontend-baseline-upgrade',
+  },
+].map(lesson => ({
+  ...lesson,
+  project: projects.find(project => project.id === lesson.from)!,
+}));
+---
+
+<Base
+  description="Tudor Caseru is a full-stack developer in Hedehusene, Denmark, working with React, TypeScript, C#, .NET and Umbraco."
+>
+  <Hero projects={projects} />
+
+  <section class="tiles" aria-label="Projects">
+    {projects.map(project => <WorkTile project={project} />)}
+  </section>
+
+  <section class="lessons wrap">
+    <h2>What the work taught me</h2>
+    <ul class="list">
+      {
+        lessons.map(({ text, project }) => (
+          <li>
+            <p>{text}</p>
+            <a href={projectHref(project)}>{project.data.client}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .tiles {
+    display: grid;
+  }
+
+  .lessons {
+    padding-block: clamp(4.5rem, 10vw, 9rem);
+  }
+
+  h2 {
+    font-size: var(--size-lead);
+    letter-spacing: -0.015em;
+  }
+
+  li {
+    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  li p {
+    max-width: 24em;
+    font-size: clamp(1.6rem, 3.1vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  li a {
+    display: inline-block;
+    margin-top: 0.6rem;
+  }
+
+  @media (min-width: 60rem) {
+    .tiles {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import tudor from '../assets/tudor.webp';
+import Base from '../layouts/Base.astro';
+import { contact } from '../lib/site';
+---
+
+<Base
+  title="Contact"
+  description="Email, phone and profiles for Tudor Caseru, full-stack developer in Hedehusene, Denmark."
+  footer={false}
+>
+  <section class="contact field">
+    <div class="wrap copy">
+      <h1>Say hello</h1>
+      <p class="lead">
+        I’m happy to talk about engineering roles, web applications and API
+        projects.
+      </p>
+      <dl>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd>
+            <a href={`tel:${contact.phone.replaceAll(' ', '')}`}>
+              {contact.phone}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>LinkedIn</dt>
+          <dd><a href={contact.linkedin}>tudor-caseru</a></dd>
+        </div>
+        <div>
+          <dt>GitHub</dt>
+          <dd><a href={contact.github}>theoriginaltudor</a></dd>
+        </div>
+        <div>
+          <dt>Based in</dt>
+          <dd>Hedehusene, Denmark</dd>
+        </div>
+      </dl>
+    </div>
+    <Image
+      class="tudor"
+      src={tudor}
+      alt="Portrait of Tudor Caseru, smiling, in a dark shirt over a white T-shirt"
+      widths={[480, 760, 1100, 1500]}
+      sizes="(min-width: 60rem) 48vw, 90vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </section>
+</Base>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: clip;
+  }
+
+  .copy {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(7rem, 13vw, 11rem) 3rem;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 10rem);
+    line-height: 0.95;
+  }
+
+  .lead {
+    max-width: 36ch;
+    margin-top: 1.5rem;
+    font-size: clamp(1.125rem, 1.7vw, 1.6rem);
+    line-height: 1.4;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    font-size: var(--size-lead);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .tudor {
+    width: 90%;
+    margin-left: auto;
+  }
+
+  @media (min-width: 60rem) {
+    .contact {
+      min-height: min(100svh, 62rem);
+    }
+
+    .tudor {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: min(48vw, 56rem);
+    }
+  }
+</style>
