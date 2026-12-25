@@ -1,86 +1,57 @@
-# Portfolio VPS
+# Portfolio
 
-This repository contains a full-stack portfolio website and API, designed for deployment via containers and orchestration. It consists of three main components:
+The website of Tudor Caseru. It is a static site: [Astro](https://astro.build) turns the Markdown files and images in this repo into plain HTML, and any static host can serve the result. There is no server, database or login.
 
-## Architecture
+## Run it
 
-- **ASP.NET Core API (`aspnet-api/PortfolioBack`)**: Serves as the backend for portfolio data, projects, skills, and assets. Uses PostgreSQL (with pgvector) for storage and supports vector search for advanced queries. Provides RESTful endpoints for frontend consumption.
-- **Next.js Frontend (`nextjs-app`)**: A modern, responsive portfolio site built with Next.js, React, TypeScript, Tailwind CSS, and Supabase. Features include an AI-powered chat, project gallery with carousels, contact page, dark mode, and integration with Supabase for data and image storage.
-- **PostgreSQL**: Database service with vector search support for semantic queries.
+You need Node.js 22.23.4 or newer and pnpm.
 
-## Features
+```sh
+pnpm install
+pnpm dev       # http://localhost:4321, updates as you edit
+pnpm build     # type-checks, then writes the site to dist/
+pnpm preview   # serves dist/
+```
 
-- **AI-powered chat** (frontend)
-- **Project gallery** with carousels
-- **Contact page**
-- **Responsive design & dark mode**
-- **Supabase integration**
-- **RESTful API for projects, skills, assets, and search**
-- **Containerized deployment with Docker Compose**
+The first build resizes every image and takes about half a minute. Later builds reuse the results and take a few seconds.
 
-## Development & Deployment
+## Edit the content
 
-### Prerequisites
+Each project is a folder in `src/content/projects`. The folder name is the address, so `insekt` becomes `/project/insekt/`. Inside is an `index.md` and its screenshots:
 
-- Docker
-- Node.js & npm (for frontend development)
-- .NET SDK (for backend development)
-
-### Local Development
-
-1. **Clone the repository:**
-   ```zsh
-   git clone https://github.com/theoriginaltudor/portfolio-vps.git
-   cd portfolio-vps
-   ```
-2. **Start services (all containers):**
-   ```zsh
-   podman-compose -f db.compose.yaml up --build
-   # or
-   docker-compose -f db.compose.yaml up --build
-   ```
-3. **Frontend:**
-   ```zsh
-   cd nextjs-app
-   npm install
-   npm run dev
-   ```
-4. **Backend:**
-   ```zsh
-   cd aspnet-api/PortfolioBack
-   dotnet run
-   ```
-
-### Production Deployment
-
-- Use `compose.yaml` for production orchestration.
-- Nginx reverse proxies requests to Next.js and serves images from `/images/`.
-- Environment variables for database and API connections are required.
-
-## API Endpoints
-
-- `/api/projects` – List all projects
-- `/api/skills` – List all skills
-- `/api/assets` – Project assets
-- `/api/search` – Vector search for projects
-- `/api/data-transfer` – Data transfer operations
-
-## Tech Stack
-
-- ASP.NET Core, Entity Framework Core, PostgreSQL (pgvector)
-- Next.js, React, TypeScript, Tailwind CSS, Supabase
-- Docker / Podman Compose
-
-## Folder Structure
-
-- `aspnet-api/PortfolioBack/` – Backend API
-- `nextjs-app/` – Frontend app
-- `compose.yaml`, `dev.compose.yaml` – Container orchestration
-
-## License
-
-MIT
-
+```yaml
+---
+title: "A map of Denmark’s insect hotels"
+client: "Landbrugslotteriet"
+summary: "One or two sentences for the tile and the top of the page."
+order: 2                # position on the home page and in the list
+wide: true              # optional: fills a whole row on the home page
+noun: "insect hotels"   # optional: adds it to the sentence on the home page
+field: "#f6bd3a"        # background colour
+ink: "#12403d"          # text colour on that background
+tech: ["C#", Umbraco]   # also builds the index on the projects page
+cover: { src: ./desktop-1.webp, alt: "What the screenshot shows" }
+mobile: { src: ./mobile-1.webp, alt: "What the screenshot shows" }
+screens:                # optional: rows of further screenshots
+  - - { src: ./desktop-2.webp, alt: "…" }
+    - { src: ./mobile-2.webp, alt: "…" }
 ---
 
-For more details, see the individual README files in `nextjs-app/` and backend folders.
+The write-up, in Markdown.
+```
+
+`pnpm build` stops with an explanation if a field is missing or an image cannot be found. Crop browser and system bars out of screenshots before adding them. Tiles that are not `wide` pair up, so keep an even number of them between wide ones.
+
+Contact details and the site's default colours are in `src/lib/site.ts`. The image shown in link previews of the home page is `public/og.png`.
+
+## Publish
+
+**GitHub Pages:** in the repo settings, open Pages and set the source to "GitHub Actions". Every push to `main` then builds and publishes the site through `.github/workflows/deploy.yml`. To use your own domain, enter it on the same settings page and point its DNS at GitHub.
+
+**Cloudflare Pages, Netlify, Vercel or similar:** connect the repo, set the build command to `pnpm build` and the output folder to `dist`. Set `SITE_URL` to the site's address if it is not `https://www.tudor-dev.com`.
+
+**Anything else:** run `pnpm build` and upload `dist/`.
+
+## The previous version
+
+Until December 2026 this was a Next.js app on an ASP.NET Core API with PostgreSQL, Docker and nginx on a VPS. That code is in the git history, last present on `main` at commit `f99b68e`.

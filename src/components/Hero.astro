@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import tudor from '../assets/tudor.webp';
+import { projectHref, type Project } from '../lib/site';
+import Shot from './Shot.astro';
+
+interface Props {
+  projects: Project[];
+}
+
+// Every project with a `noun` joins the sentence. This one opens it, and its
+// colours are the site's default colours in lib/site.ts.
+const opening = 'insekt';
+const subjects = Astro.props.projects
+  .filter(project => project.data.noun && project.data.cover)
+  .sort((a, b) => Number(b.id === opening) - Number(a.id === opening));
+
+const separator = (index: number) => {
+  const left = subjects.length - 1 - index;
+  return left > 1 ? ', ' : left === 1 ? ' and ' : '.';
+};
+---
+
+<section class="hero field">
+  <div class="wrap copy">
+    <h1>
+      I’m Tudor. I write the code behind {
+        subjects.map((project, index) => (
+          <>
+            <a
+              href={projectHref(project)}
+              data-shot={project.id}
+              data-field={project.data.field}
+              data-ink={project.data.ink}
+              class:list={{ active: index === 0 }}
+            >
+              {project.data.noun}
+            </a>
+            {separator(index)}
+          </>
+        ))
+      }
+    </h1>
+    <p class="lead">
+      Full-stack developer in Hedehusene, Denmark. React and TypeScript in the
+      browser, C# and .NET on the server, and usually Umbraco in between.
+    </p>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    {
+      subjects.map((project, index) => (
+        <div
+          class:list={['screen', { active: index === 0 }]}
+          data-screen={project.id}
+        >
+          <Shot
+            shot={{ src: project.data.cover!.src, alt: '' }}
+            sizes="(min-width: 60rem) 47vw, 88vw"
+            eager={index === 0}
+          />
+        </div>
+      ))
+    }
+    <Image
+      class="tudor"
+      src={tudor}
+      alt=""
+      widths={[480, 760, 1100, 1500]}
+      sizes="(min-width: 60rem) 32vw, 66vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const themeColour = document.querySelector('meta[name="theme-color"]');
+  let pending = 0;
+
+  function show(link: HTMLAnchorElement) {
+    const { shot, field, ink } = link.dataset;
+    document.body.style.setProperty('--field', field!);
+    document.body.style.setProperty('--ink', ink!);
+    themeColour?.setAttribute('content', field!);
+    hero
+      .querySelectorAll('.active')
+      .forEach(element => element.classList.remove('active'));
+    link.classList.add('active');
+    hero.querySelector(`[data-screen="${shot}"]`)?.classList.add('active');
+  }
+
+  hero.querySelectorAll<HTMLAnchorElement>('a[data-shot]').forEach(link => {
+    link.addEventListener('focus', () => show(link));
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      // Wait a moment so sweeping across the sentence does not flicker.
+      pending = window.setTimeout(() => show(link), 70);
+    });
+    link.addEventListener('pointerleave', () => clearTimeout(pending));
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+  }
+
+  .copy {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(6rem, 11vh, 8rem);
+  }
+
+  h1 {
+    font-size: clamp(2.3rem, 9vw, 4.5rem);
+    line-height: 1.03;
+    text-wrap: pretty;
+  }
+
+  h1 a {
+    text-decoration-thickness: 0.055em;
+    text-underline-offset: 0.1em;
+    transition: text-decoration-thickness 0.2s;
+  }
+
+  .lead {
+    max-width: 34ch;
+    margin-top: 1.75rem;
+    font-size: var(--size-lead);
+    line-height: 1.45;
+  }
+
+  .stage {
+    position: relative;
+    margin-top: 2rem;
+  }
+
+  .screen {
+    margin-left: var(--gutter);
+    width: 88%;
+  }
+
+  .screen:not(.active) {
+    display: none;
+  }
+
+  .tudor {
+    position: relative;
+    width: 66%;
+    margin: -24% 0 0 auto;
+  }
+
+  /*
+   * On wide screens the sentence fills the top and the picture sits below its
+   * long lines. Everything is sized in --u, which shrinks to fit short windows
+   * and stops growing on very large ones, so the two can never overlap:
+   * four lines of text take 21u and the picture takes 30u.
+   */
+  @media (min-width: 60rem) {
+    .hero {
+      --u: max(0.6rem, min(1vw, 1.25rem, (100svh - 6.5rem) / 51));
+      min-height: max(min(100svh, 62rem), calc(6.5rem + 51 * var(--u)));
+    }
+
+    .copy {
+      padding-top: 6.5rem;
+      padding-bottom: 3rem;
+    }
+
+    h1 {
+      max-width: 15.5em;
+      font-size: calc(5 * var(--u));
+    }
+
+    h1 a {
+      white-space: nowrap;
+    }
+
+    h1 a.active {
+      text-decoration-thickness: 0.13em;
+    }
+
+    .stage {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: calc(59 * var(--u));
+      height: calc(33 * var(--u));
+      margin: 0;
+    }
+
+    .screen,
+    .screen:not(.active) {
+      display: block;
+      position: absolute;
+      left: 0;
+      bottom: calc(3.5 * var(--u));
+      width: calc(47 * var(--u));
+      margin: 0;
+      transition:
+        transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.25s;
+    }
+
+    .screen:not(.active) {
+      opacity: 0;
+      transform: translateY(14%) rotate(1.5deg);
+    }
+
+    .tudor {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: calc(31 * var(--u));
+      margin: 0;
+    }
+  }
+</style>

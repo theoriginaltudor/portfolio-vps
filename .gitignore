@@ -1,13 +1,12 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
 .env
-nextjs-app/.env.local
-nextjs-app/node_modules/
-nextjs-app/.next/
-nextjs-app/package-lock.json
-aspnet-api/images
-aspnet-api/PortfolioBack/bin/
-aspnet-api/PortfolioBack/obj/
-aspnet-api/PortfolioBack/*.dll
+.env.*
 .vscode/
-aspnet-api/PortfolioBack/appsettings.Development.json
-aspnet-api/Portfolio
-aspnet-api/PortfolioBack/appsettings.json
+
+# Untracked leftovers from the old ASP.NET + React stack
+# (env files, database backup, original screenshots). Never commit these.
+aspnet-api/
+react-app/

@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import { colours, getProjects, projectHref, type Project } from '../lib/site';
+
+const projects = await getProjects();
+
+const byTech = new Map<string, Project[]>();
+for (const project of projects) {
+  for (const name of project.data.tech) {
+    byTech.set(name, [...(byTech.get(name) ?? []), project]);
+  }
+}
+const tech = [...byTech]
+  .map(([name, used]) => ({ name, used }))
+  .sort((a, b) => b.used.length - a.used.length);
+const shared = tech.filter(({ used }) => used.length > 1);
+const single = tech.filter(({ used }) => used.length === 1);
+---
+
+<Base
+  title="Projects"
+  description="Every project in Tudor Caseru’s portfolio, with an index of the technologies behind them."
+>
+  <header class="top field">
+    <div class="wrap">
+      <h1>Projects</h1>
+    </div>
+  </header>
+
+  <ul class="rows">
+    {
+      projects.map(project => (
+        <li style={colours(project.data)}>
+          <div class="wrap row">
+            <h2>
+              <a href={projectHref(project)}>{project.data.title}</a>
+            </h2>
+            <p>{project.data.client}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <section class="wrap tech">
+    <h2>What they were built with</h2>
+    <dl>
+      {
+        shared.map(({ name, used }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>
+              <ul class="used">
+                {used.map(project => (
+                  <li>
+                    <a href={projectHref(project)} style={colours(project.data)}>
+                      {project.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+      <div>
+        <dt>Used once</dt>
+        <dd class="once">{single.map(({ name }) => name).join(', ')}</dd>
+      </div>
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .top {
+    padding-block: clamp(7rem, 13vw, 11rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 10rem);
+    line-height: 0.95;
+  }
+
+  .rows li {
+    position: relative;
+    background: linear-gradient(var(--field), var(--field)) no-repeat left /
+      calc(var(--gutter) * 0.55) 100%;
+    transition:
+      background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 0.2s;
+  }
+
+  /* The colour chip at the left edge opens up to fill the row. */
+  .rows li:hover,
+  .rows li:focus-within {
+    background-size: 100% 100%;
+    color: var(--ink);
+  }
+
+  .row {
+    display: grid;
+    gap: 0.25rem 3rem;
+    padding-block: clamp(1rem, 1.8vw, 1.6rem);
+  }
+
+  .row h2 {
+    font-size: clamp(1.4rem, 2.7vw, 3rem);
+  }
+
+  .row a {
+    text-decoration: none;
+  }
+
+  .row a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .row a:focus-visible {
+    outline: none;
+  }
+
+  .row a:focus-visible::after {
+    outline: 3px solid var(--ink);
+    outline-offset: -6px;
+  }
+
+  .tech {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .tech h2 {
+    font-size: clamp(1.9rem, 4vw, 4rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  dl > div {
+    display: grid;
+    gap: 0.4rem 3rem;
+    padding-block: 0.9rem;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .used {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .used a {
+    display: block;
+    padding: 0.2rem 0.6rem;
+    background: var(--field);
+    color: var(--ink);
+    text-decoration-color: transparent;
+  }
+
+  .used a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .once {
+    max-width: 60ch;
+  }
+
+  @media (min-width: 60rem) {
+    .row {
+      grid-template-columns: 1fr 14rem;
+      align-items: baseline;
+    }
+
+    dl > div {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+</style>

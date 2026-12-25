@@ -1,0 +1,58 @@
+---
+import { href } from '../lib/site';
+
+const path = Astro.url.pathname;
+const links = [
+  { label: 'Projects', to: '/projects/', current: /\/projects?(\/|$)/ },
+  { label: 'Contact', to: '/contact/', current: /\/contact(\/|$)/ },
+];
+---
+
+<header class="header wrap">
+  <a class="name" href={href('/')}>Tudor Caseru</a>
+  <nav aria-label="Main">
+    {
+      links.map(link => (
+        <a
+          href={href(link.to)}
+          aria-current={link.current.test(path) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  .header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-block: 1.5rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  a {
+    text-decoration-color: transparent;
+    padding-block: 0.25rem;
+  }
+
+  a:hover,
+  a[aria-current] {
+    text-decoration-color: currentColor;
+  }
+
+  .name {
+    font-weight: 750;
+  }
+</style>

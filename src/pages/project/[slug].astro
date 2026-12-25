@@ -1,0 +1,196 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Lightbox from '../../components/Lightbox.astro';
+import Screens from '../../components/Screens.astro';
+import WorkTile from '../../components/WorkTile.astro';
+import Base from '../../layouts/Base.astro';
+import { getProjects, type Project } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { title, client, summary, tech, cover, mobile, screens, field, ink } =
+  project.data;
+const { Content } = await render(project);
+
+const opening = [cover, mobile].filter(shot => shot !== undefined);
+const preview =
+  cover &&
+  (await getImage({
+    src: cover.src,
+    width: 1200,
+    height: 630,
+    fit: 'cover',
+    position: 'top',
+    format: 'jpg',
+  }));
+---
+
+<Base
+  title={title}
+  description={summary}
+  image={preview?.src}
+  colour={{ field, ink }}
+>
+  <article>
+    <header class="top field">
+      <div class="wrap">
+        <h1>{title}</h1>
+        <p class="summary">{summary}</p>
+      </div>
+    </header>
+
+    {
+      opening.length > 0 && (
+        <div class="opening">
+          <div class="wrap">
+            <Screens rows={[opening]} eager />
+          </div>
+        </div>
+      )
+    }
+
+    <div class="sheet">
+      <div class="wrap body">
+        <dl>
+          <div>
+            <dt>Client</dt>
+            <dd>{client}</dd>
+          </div>
+          <div>
+            <dt>Built with</dt>
+            <dd>{tech.join(', ')}</dd>
+          </div>
+        </dl>
+        <div class="prose"><Content /></div>
+      </div>
+      {
+        screens.length > 0 && (
+          <section class="wrap more" aria-label="More screenshots">
+            <Screens rows={screens} />
+          </section>
+        )
+      }
+    </div>
+  </article>
+
+  <WorkTile project={next} label="Next project" wide />
+  <Lightbox />
+</Base>
+
+<style>
+  .top {
+    padding-block: clamp(7rem, 14vw, 12rem) clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  h1 {
+    max-width: 11em;
+    font-size: clamp(2.5rem, 7vw, 8rem);
+    line-height: 0.98;
+  }
+
+  .summary {
+    max-width: 42ch;
+    margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
+    font-size: clamp(1.125rem, 1.7vw, 1.6rem);
+    line-height: 1.4;
+  }
+
+  .opening,
+  .sheet {
+    --tint: color-mix(in oklab, var(--field) 13%, white);
+  }
+
+  .opening {
+    background: linear-gradient(var(--field) 60%, var(--tint) 60%);
+  }
+
+  /* On small screens the opening shows the wide screenshot only. */
+  @media (max-width: 45rem) {
+    .opening :global(.phone) {
+      display: none;
+    }
+  }
+
+  .sheet {
+    background: var(--tint);
+    color: var(--deep);
+    padding-block: clamp(3rem, 7vw, 6.5rem) clamp(4rem, 8vw, 7.5rem);
+  }
+
+  .body {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    max-width: 24ch;
+  }
+
+  .prose {
+    max-width: 66ch;
+    font-size: 1.125rem;
+    line-height: 1.62;
+  }
+
+  .prose :global(* + *) {
+    margin-top: 1.1em;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2em;
+    font-size: 1.6rem;
+    letter-spacing: -0.025em;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(h2 + *) {
+    margin-top: 0.6em;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25em;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.4em;
+  }
+
+  .more {
+    margin-top: clamp(3rem, 7vw, 6.5rem);
+  }
+
+  @media (min-width: 60rem) {
+    .body {
+      grid-template-columns: 1fr 2fr;
+      gap: 4rem;
+    }
+  }
+</style>
