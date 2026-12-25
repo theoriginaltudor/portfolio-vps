@@ -87,12 +87,14 @@ import { contact } from '../lib/site';
     font-size: var(--size-lead);
   }
 
+  /* The value drops below its label when the two do not fit on one line. */
   dl > div {
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
   }
 
   dt {
+    width: 6.5rem;
     font-weight: 700;
   }
 
