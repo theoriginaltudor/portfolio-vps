@@ -1,7 +1,7 @@
 ---
 title: "A new site for a microphone maker"
 client: "DPA Microphones"
-summary: "A large product site on Umbraco 13 and Razor Pages. Interactive views render on the server first and JavaScript takes over from there, because search ranking was the main goal."
+summary: "A large product site on Umbraco 13 and Razor Pages. Most interactive views render on the server first and JavaScript takes over from there, because search ranking and speed were the main goals."
 order: 4
 wide: true
 noun: "microphones"

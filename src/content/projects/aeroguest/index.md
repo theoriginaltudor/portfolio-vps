@@ -1,5 +1,5 @@
 ---
-title: "A redesign for hotel check-in software"
+title: "A new look for a hotel software website"
 client: "AeroGuest"
 summary: "New designs built into an Umbraco 10 site with Sass and plain JavaScript, along with several new content sections for the editors."
 order: 5

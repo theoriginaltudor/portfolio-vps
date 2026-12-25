@@ -1,7 +1,7 @@
 ---
 title: "Member data that stopped overwriting itself"
 client: "Haveselskabet"
-summary: "Two systems were racing to update the same profiles over webhooks. I made the handlers idempotent, ran them in order and logged every change. The corruption stopped."
+summary: "Two systems were racing to update the same profiles over webhooks. I made the handlers idempotent, ran them in order where it mattered and logged every change. The corruption stopped."
 order: 7
 wide: true
 noun: "garden clubs"

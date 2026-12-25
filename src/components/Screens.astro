@@ -30,7 +30,7 @@ const prepared = await Promise.all(
   {
     prepared.map(row => (
       <div class="row">
-        {row.map(({ shot, ratio, share, full }) => (
+        {row.map(({ shot, ratio, share, full }, index) => (
           <a
             href={full.src}
             class:list={{ phone: ratio < 1 }}
@@ -39,7 +39,7 @@ const prepared = await Promise.all(
           >
             <Shot
               shot={shot}
-              eager={eager}
+              eager={eager && index === 0}
               sizes={`(min-width: 45rem) ${share}vw, ${ratio < 1 ? 45 : 92}vw`}
             />
           </a>

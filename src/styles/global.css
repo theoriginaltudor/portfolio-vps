@@ -45,8 +45,8 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   transition:
-    --field 0.45s,
-    --ink 0.45s;
+    --field 0.15s,
+    --ink 0.15s;
 }
 
 img,

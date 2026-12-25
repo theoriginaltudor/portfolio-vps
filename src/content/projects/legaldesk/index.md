@@ -11,7 +11,7 @@ tech: ["C#", ".NET", Umbraco, TypeScript, JavaScript, Selenium]
 cover: { src: ./desktop-4.webp, alt: "Legal Desk form for founding a company, with a list of what the service includes" }
 mobile: { src: ./mobile-1.webp, alt: "Employment contract product page on a phone" }
 screens:
-  - - { src: ./desktop-1.webp, alt: "Product page explaining what a limited company is, with a price card" }
+  - - { src: ./desktop-1.webp, alt: "Product page explaining what a public limited company (A/S) is, with a price card" }
     - { src: ./mobile-4.webp, alt: "First step of the employment contract form on a phone" }
   - - { src: ./mobile-2.webp, alt: "Mobile menu open" }
     - { src: ./desktop-2.webp, alt: "Business products menu open" }

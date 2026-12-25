@@ -20,10 +20,22 @@
   ];
   let current = 0;
 
+  if (links.length < 2) {
+    dialog
+      .querySelectorAll<HTMLButtonElement>('[data-step]')
+      .forEach(button => (button.hidden = true));
+  }
+
   function show(index: number) {
+    if (dialog.open && links.length < 2) return;
+    image.classList.add('loading');
     current = (index + links.length) % links.length;
     image.src = links[current].href;
     image.alt = links[current].querySelector('img')!.alt;
+  }
+
+  for (const event of ['load', 'error']) {
+    image.addEventListener(event, () => image.classList.remove('loading'));
   }
 
   links.forEach((link, index) => {
@@ -78,6 +90,16 @@
     min-height: 0;
     object-fit: contain;
     border-radius: var(--radius-desktop);
+  }
+
+  /* Dims the old picture, but only when the next one is slow to arrive. */
+  .loading {
+    opacity: 0.3;
+    transition: opacity 0.15s 0.15s;
+  }
+
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
   }
 
   .controls {

@@ -16,10 +16,6 @@ const lessons = [
     text: 'Build parts to be reused from the start. Pulling them apart later hurts.',
     from: 'dpa-microphones',
   },
-  {
-    text: 'The best new tool is one the team never has to relearn.',
-    from: 'frontend-baseline-upgrade',
-  },
 ].map(lesson => ({
   ...lesson,
   project: projects.find(project => project.id === lesson.from)!,

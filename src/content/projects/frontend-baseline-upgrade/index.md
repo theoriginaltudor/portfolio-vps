@@ -6,7 +6,7 @@ order: 9
 field: "#8ccbf2"
 ink: "#0f2c4a"
 tech: [Vite, TypeScript, Sass, Rollup]
-cover: { src: ./image-component.webp, alt: "TypeScript source of the template’s responsive image component" }
+cover: { src: ./image-component.webp, alt: "TypeScript source of an image component that serves WebP with a fallback" }
 ---
 
 As part of an internal effort to modernize our frontend development workflow, I was tasked with improving the company’s baseline project — a starter template used for spinning up all new marketing and product websites. The challenge: enhance performance and developer experience without disrupting established workflows or requiring the team to relearn tools.
